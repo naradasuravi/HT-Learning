@@ -1,0 +1,78 @@
+{
+  "platformName": "EngiLearn AI",
+  "platformTagline": "Concept-Wise Engineering Learning & Grounded AI Tutor",
+  "schemaVersion": "1.0.0",
+  "defaultSubjectId": "heat-transfer",
+  "subjects": [
+    {
+      "subjectId": "heat-transfer",
+      "code": "R23MMECT014 / R24MMECT014",
+      "title": "Heat Transfer",
+      "shortTitle": "Heat Transfer",
+      "department": "Mechanical Engineering",
+      "author": "Dr. N. Ravi Kumar, Professor",
+      "icon": "flame",
+      "accentColor": "#2563eb",
+      "status": "active",
+      "sources": {
+        "primaryHtml": "Heat Transfer Self Learning Notes.html",
+        "knowledgeBaseJson": "./data/heat_transfer_knowledge_base.json",
+        "ragChunksJson": "./data/heat_transfer_rag_chunks.json",
+        "diagramsBundleJson": "./data/diagrams_bundle.json"
+      },
+      "description": "Conduction, Convection, Thermal Radiation, Boiling & Condensation, and Heat Exchangers."
+    },
+    {
+      "subjectId": "fluid-mechanics",
+      "code": "ME-FM-201",
+      "title": "Fluid Mechanics",
+      "shortTitle": "Fluid Mechanics",
+      "department": "Mechanical Engineering",
+      "author": "Course Package Ready",
+      "icon": "waves",
+      "accentColor": "#0891b2",
+      "status": "coming_soon",
+      "sources": null,
+      "description": "Fluid statics, kinematics, Bernoulli equation, boundary layers, pipe flows, and turbomachinery. Upload a structured HTML course file to activate."
+    },
+    {
+      "subjectId": "thermodynamics",
+      "code": "ME-TD-202",
+      "title": "Engineering Thermodynamics",
+      "shortTitle": "Thermodynamics",
+      "department": "Mechanical Engineering",
+      "author": "Course Package Ready",
+      "icon": "gauge",
+      "accentColor": "#dc2626",
+      "status": "coming_soon",
+      "sources": null,
+      "description": "Laws of thermodynamics, entropy, exergy, vapor power cycles, gas power cycles, and refrigeration. Upload a structured HTML course file to activate."
+    },
+    {
+      "subjectId": "strength-of-materials",
+      "code": "ME-SM-203",
+      "title": "Strength of Materials",
+      "shortTitle": "Strength of Materials",
+      "department": "Mechanical Engineering",
+      "author": "Course Package Ready",
+      "icon": "layers",
+      "accentColor": "#7c3aed",
+      "status": "coming_soon",
+      "sources": null,
+      "description": "Stress-strain analysis, shear force & bending moment, torsion, deflection of beams, and columns. Upload a structured HTML course file to activate."
+    },
+    {
+      "subjectId": "manufacturing-processes",
+      "code": "ME-MP-204",
+      "title": "Manufacturing Processes",
+      "shortTitle": "Manufacturing",
+      "department": "Mechanical Engineering",
+      "author": "Course Package Ready",
+      "icon": "cog",
+      "accentColor": "#d97706",
+      "status": "coming_soon",
+      "sources": null,
+      "description": "Casting, welding, metal forming, machining mechanics, CNC, and additive manufacturing. Upload a structured HTML course file to activate."
+    }
+  ]
+}
