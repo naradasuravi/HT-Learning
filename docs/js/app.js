@@ -685,9 +685,11 @@ async function init() {
   });
 
   // Smart Search input
+  const searchKbd = document.querySelector('.search-kbd');
   dom.searchInput.addEventListener('input', (e) => {
     const val = e.target.value;
     dom.clearSearchBtn.classList.toggle('hidden', !val);
+    searchKbd?.classList.toggle('hidden', Boolean(val));
     clearTimeout(searchDebounce);
     if (!val.trim()) {
       dom.searchDropdown.classList.add('hidden');
@@ -699,13 +701,17 @@ async function init() {
   dom.searchInput.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
+      clearTimeout(searchDebounce);
+      dom.searchDropdown.classList.add('hidden');
       runSmartSearch(dom.searchInput.value, true);
     }
   });
 
   dom.clearSearchBtn.addEventListener('click', () => {
+    clearTimeout(searchDebounce);
     dom.searchInput.value = '';
     dom.clearSearchBtn.classList.add('hidden');
+    searchKbd?.classList.remove('hidden');
     dom.searchDropdown.classList.add('hidden');
     dom.smartSearchBanner.classList.add('hidden');
   });

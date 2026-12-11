@@ -117,7 +117,7 @@ export function createTutorPanel({
                       ? `<div style="font-size:0.74rem;color:var(--text-muted);margin-top:4px;">
                           ${f.variables
                             .slice(0, 5)
-                            .map((v) => `<code>${esc(v.symbol)}</code>: ${esc(v.description)} [${esc(v.units || '—')}]`)
+                            .map((v) => `<strong>${renderRichText(v.symbol)}</strong>: ${renderRichText(v.description)} [${esc(v.units || '—')}]`)
                             .join(' · ')}
                         </div>`
                       : ''

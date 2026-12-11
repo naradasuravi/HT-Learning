@@ -4,6 +4,7 @@
    ============================================================================ */
 
 :root {
+  color-scheme: light;
   /* Surfaces */
   --bg-canvas: #f4f7fb;
   --bg-surface: #ffffff;
@@ -74,6 +75,8 @@
 }
 
 [data-theme="dark"] {
+  color-scheme: dark;
+  /* Surfaces */
   --bg-canvas: #0b1120;
   --bg-surface: #111827;
   --bg-elevated: #172033;

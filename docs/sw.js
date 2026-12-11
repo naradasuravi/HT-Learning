@@ -1,10 +1,10 @@
 /**
- * EngiLearn AI — Offline-First PWA Service Worker (GitHub Pages Subpath Compatible)
- * Pre-caches app shell & structured course JSON; runtime-caches diagrams & KaTeX fonts
- * so students can study, take quizzes, search, and use the AI Tutor completely offline.
+ * EnggLearn AI — Offline-Capable PWA Service Worker (GitHub Pages Subpath Compatible)
+ * - Network-First (no-store) for HTML/CSS/JS/JSON so students always receive updates immediately
+ * - Automatic Cache Fallback when offline so the entire course, AI Tutor, and Quizzes work offline
  */
 
-const CACHE_NAME = 'engilearn-ht-pwa-v2';
+const CACHE_NAME = 'engglearn-ht-pwa-v5';
 
 const APP_SHELL = [
   './',
@@ -37,14 +37,12 @@ const DATA_ASSETS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(async (cache) => {
-      await cache.addAll(APP_SHELL);
-      // Cache static JSON data if present (GitHub Pages / docs bundle)
-      for (const url of DATA_ASSETS) {
+      for (const url of [...APP_SHELL, ...DATA_ASSETS]) {
         try {
-          const resp = await fetch(url);
+          const resp = await fetch(url, { cache: 'no-store' });
           if (resp.ok) await cache.put(url, resp);
         } catch (_) {
-          // Optional when running via local Python API mode
+          // Optional asset in local dev mode
         }
       }
       self.skipWaiting();
@@ -54,9 +52,10 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    ).then(() => self.clients.claim())
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
   );
 });
 
@@ -65,39 +64,47 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-
-  // Never intercept local Python API calls
   if (url.pathname.includes('/api/')) return;
 
-  // Cache-first for static app assets, diagrams, data JSON, and KaTeX CDN
-  event.respondWith(
-    caches.match(req).then((cached) => {
-      if (cached) {
-        // Stale-while-revalidate for JSON/HTML/JS/CSS
-        if (url.origin === self.location.origin && !url.pathname.includes('/assets/diagrams/')) {
-          fetch(req)
-            .then((fresh) => {
-              if (fresh && fresh.ok) {
-                caches.open(CACHE_NAME).then((c) => c.put(req, fresh.clone()));
-              }
-            })
-            .catch(() => {});
-        }
-        return cached;
-      }
+  // Cache-first for immutable icons & CDN fonts/KaTeX
+  if (
+    url.hostname.includes('jsdelivr.net') ||
+    url.hostname.includes('fonts.g') ||
+    url.pathname.includes('/assets/icons/')
+  ) {
+    event.respondWith(
+      caches.match(req).then((cached) => {
+        if (cached) return cached;
+        return fetch(req).then((resp) => {
+          if (resp && resp.ok) {
+            const copy = resp.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(req, copy));
+          }
+          return resp;
+        });
+      })
+    );
+    return;
+  }
 
-      return fetch(req)
+  // Network-first (bypass HTTP cache) for same-origin app files & JSON, with full offline fallback
+  if (url.origin === self.location.origin) {
+    event.respondWith(
+      fetch(req, { cache: 'no-store' })
         .then((resp) => {
-          if (resp && resp.ok && (url.origin === self.location.origin || url.hostname.includes('jsdelivr.net') || url.hostname.includes('fonts.g'))) {
+          if (resp && resp.ok) {
             const copy = resp.clone();
             caches.open(CACHE_NAME).then((c) => c.put(req, copy));
           }
           return resp;
         })
-        .catch(() => {
-          if (req.mode === 'navigate') return caches.match('./index.html');
-          return new Response('Offline', { status: 503 });
-        });
-    })
-  );
+        .catch(() =>
+          caches.match(req).then((cached) => {
+            if (cached) return cached;
+            if (req.mode === 'navigate') return caches.match('./index.html');
+            return new Response('Offline', { status: 503 });
+          })
+        )
+    );
+  }
 });
